@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>날씨 정보 모바일 웹앱</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<!-- body에서 class="dark-head"를 지우면 밝은 헤더로 바뀜 -->
+<body data-sky="clear" class="mix dark-head">
+
+  <!-- 헤더: (수정 전) 단위 토글 + 새로고침 아이콘  +  (수정 후) 진한 헤더 띠 -->
+  <header class="app-header">
+    <div class="head-inner">
+      <div>
+        <small>MOBILE WEATHER APP</small>
+        <h1>날씨</h1>
+      </div>
+      <div class="tools">
+        <div class="seg" role="group" aria-label="온도 단위">
+          <button type="button" data-unit="C" aria-pressed="true">°C</button>
+          <button type="button" data-unit="F" aria-pressed="false">°F</button>
+        </div>
+        <button type="button" class="icon-btn" id="refreshBtn" title="새로고침" aria-label="새로고침">⟳</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- 왼쪽: 설정을 작은 카드 여러 개로 -->
+    <div class="side">
+      <section class="panel">
+        <h2>지역</h2>
+        <label>지역 선택<select id="citySelect"></select></label>
+        <label>데이터 모드
+          <select id="modeSelect">
+            <option value="live">실제 날씨 API</option>
+            <option value="mock">오프라인 실습</option>
+          </select>
+        </label>
+        <button type="button" class="btn wide" id="gpsBtn">📍 현재 위치 날씨</button>
+        <p class="note">GPS 조회 시 위치 좌표가 날씨 API에 전송됩니다. 현재 위치를 ☆로 저장하면 이 브라우저에만 약 1km 단위 좌표로 보관됩니다.</p>
+      </section>
+
+      <section class="panel">
+        <h2>도시 검색</h2>
+        <form id="searchForm" class="row">
+          <input id="searchInput" placeholder="Seoul, Tokyo, 서울 등" autocomplete="off" aria-label="도시 검색">
+          <button class="btn primary" id="searchBtn">검색</button>
+        </form>
+        <div id="searchResults" class="results"></div>
+      </section>
+
+      <section class="panel">
+        <h2>⭐ 즐겨찾기</h2>
+        <div id="favList" class="chips"></div>
+      </section>
+
+      <!-- 기존 스크립트용 단위 선택 (화면에서는 헤더 토글 사용) -->
+      <select id="unitSelect" hidden><option value="C">C</option><option value="F">F</option></select>
+
+      <div id="status" class="status" role="status" hidden></div>
+    </div>
+
+    <!-- 오른쪽(좁은 화면: 아래) -->
+    <div class="main-col">
+      <p class="empty panel" id="emptyMsg" hidden>표시할 날씨 데이터가 없습니다.</p>
+
+      <div id="weather" hidden>
+        <section class="hero">
+          <div class="hero-head">
+            <div>
+              <p class="place" id="place"></p>
+              <span class="badge" id="source"></span>
+            </div>
+            <button type="button" class="star" id="favBtn" aria-pressed="false">☆</button>
+          </div>
+          <div class="now">
+            <span class="emoji" id="emoji"></span>
+            <span class="temp" id="temp"></span>
+          </div>
+          <h2 class="cond" id="cond"></h2>
+          <p class="hilo" id="hilo"></p>
+          <div class="metrics">
+            <div class="metric"><small>습도</small><strong id="hum"></strong></div>
+            <div class="metric"><small>풍속</small><strong id="wind"></strong></div>
+            <div class="metric"><small>체감온도</small><strong id="feels"></strong></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>시간별 기온 및 강수확률</h2>
+          <p class="range" id="hourRange"></p>
+          <div id="graph"></div>
+          <div class="hourly" id="hourly"></div>
+        </section>
+
+        <section class="panel">
+          <h2>7일 예보</h2>
+          <div id="daily"></div>
+        </section>
+
+        <p class="note center">데이터 제공: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    // 헤더 °C/°F 토글 → 기존 단위 선택(unitSelect)과 연결
+    const unitSel = document.getElementById("unitSelect");
+    const segBtns = document.querySelectorAll(".seg button");
+    const syncSeg = () => segBtns.forEach((b) => b.setAttribute("aria-pressed", b.dataset.unit === unitSel.value));
+    segBtns.forEach((b) => b.addEventListener("click", () => {
+      unitSel.value = b.dataset.unit;
+      unitSel.dispatchEvent(new Event("change"));
+      syncSeg();
+    }));
+    syncSeg();
+  </script>
+</body>
+</html>
